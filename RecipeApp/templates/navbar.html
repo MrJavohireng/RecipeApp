@@ -1,0 +1,21 @@
+<nav class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50">
+    <div class="px-6 py-4 flex items-center justify-between">
+      <div class="logo-font text-2xl font-bold text-primary">BiteHub</div>
+      <div class="flex items-center space-x-2">
+        <a href="{% url 'main' %}"
+          class="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-full transition-colors whitespace-nowrap">Home</a>
+        <a href="{% url 'recipes' %}"
+          class="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-full transition-colors whitespace-nowrap">Recipes</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'logout' %}"
+          class="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-full transition-colors whitespace-nowrap">Sign Out</a>
+        {% else %}
+        <a href="{% url 'login' %}"
+          class="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-full transition-colors whitespace-nowrap">Sign In</a>
+        <a href="{% url 'register' %}"
+          class="px-4 py-2 bg-primary text-white hover:bg-opacity-90 rounded-full transition-colors whitespace-nowrap">Sign
+          Up</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>

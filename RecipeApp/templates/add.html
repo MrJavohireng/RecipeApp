@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Recipe - BiteHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+
+  <style>
+    /* ICON */
+    :where([class^="ri-"])::before {
+      content: "\f3c2";
+    }
+
+    /* LOGO */
+    .logo-font {
+      font-family: 'Segoe Print', cursive;
+    }
+
+    /* Dropdown umumiy */
+    .dropdown-options {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 0.25rem;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 0.5rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      z-index: 10;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Button custom radius */
+    .rounded-button {
+      border-radius: 8px;
+    }
+
+    /* Karta box */
+    .card-box {
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+    }
+
+    /* Asosiy rang */
+    .text-primary {
+      color: #f97316;
+      /* orange-500 */
+    }
+
+    .bg-primary {
+      background-color: #f97316;
+    }
+
+    .image-preview {
+      margin-top: 0.5rem;
+      border-radius: 0.5rem;
+      max-height: 160px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+  <!-- NAVBAR -->
+  {% include "navbar.html" %}
+
+  <!-- MAIN -->
+  <main class="max-w-4xl mx-auto px-4 py-8">
+    <form id="recipe-form" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <!-- Add Recipe -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 mb-8">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">Add New Recipe</h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="space-y-4">
+            <div
+              class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-orange-500 transition-colors cursor-pointer"
+              id="main-image-upload">
+              <div class="w-16 h-16 mx-auto mb-4 flex items-center justify-center text-gray-400">
+                <i class="ri-image-add-line ri-2x"></i>
+              </div>
+              <p class="text-gray-600 mb-2">Upload recipe image</p>
+              <p class="text-sm text-gray-400">PNG, JPG up to 10MB</p>
+              <input type="file" class="hidden" accept="image/*" id="main-image-input" name="main_image">
+              <img class="image-preview hidden mx-auto" alt="Preview">
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Recipe Name</label>
+              <input type="text" name="recipe_name"
+                class="recipe-name w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm"
+                placeholder="Enter recipe name">
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+              <textarea rows="4" name="description"
+                class="recipe-description w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm resize-none"
+                placeholder="Describe your recipe..."></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Cooking Time</label>
+                <input type="number" name="cooking_time"
+                  class="recipe-time w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm"
+                  placeholder="30" min="1">
+                <span class="text-xs text-gray-500 mt-1">minutes</span>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Difficulty</label>
+                <div class="relative">
+                  <button type="button"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm text-left bg-white flex items-center justify-between"
+                    id="difficulty-select">
+                    <span id="difficulty-selected">Select difficulty</span>
+                    <div class="w-5 h-5 flex items-center justify-center">
+                      <i class="ri-arrow-down-s-line"></i>
+                    </div>
+                  </button>
+                  <div class="dropdown-options hidden" id="difficulty-options">
+                    <div class="py-1">
+                      <button type="button" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-50"
+                        data-value="Easy">Easy</button>
+                      <button type="button" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-50"
+                        data-value="Medium">Medium</button>
+                      <button type="button" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-50"
+                        data-value="Hard">Hard</button>
+                    </div>
+                  </div>
+                  <input type="hidden" name="difficulty" id="hidden-recipe-difficulty">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recipe Steps -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 mb-8">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-xl font-semibold text-gray-900">Recipe Steps</h3>
+          <button type="button"
+            class="flex items-center px-4 py-2 bg-orange-500 text-white rounded-button hover:bg-orange-600 transition-colors whitespace-nowrap"
+            id="add-step-btn">
+            <div class="w-4 h-4 mr-2 flex items-center justify-center">
+              <i class="ri-add-line"></i>
+            </div>
+            Add Step
+          </button>
+        </div>
+
+        <div id="steps-container" class="space-y-6">
+          <div class="card-box step-card">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div>
+                <div
+                  class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-orange-500 transition-colors cursor-pointer step-image-upload">
+                  <div class="w-12 h-12 mx-auto mb-3 flex items-center justify-center text-gray-400">
+                    <i class="ri-image-add-line ri-lg"></i>
+                  </div>
+                  <p class="text-sm text-gray-600 mb-1">Step image</p>
+                  <p class="text-xs text-gray-400">Optional</p>
+                  <input type="file" class="hidden" accept="image/*" name="step_images">
+                  <img class="image-preview hidden mx-auto" alt="Preview">
+                </div>
+              </div>
+
+              <div class="lg:col-span-2 space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Step Title</label>
+                  <input type="text" name="step_titles"
+                    class="step-title w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm"
+                    placeholder="e.g., Prepare the ingredients">
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Instructions</label>
+                  <textarea rows="3" name="step_instructions"
+                    class="step-instruction w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm resize-none"
+                    placeholder="Describe what to do in this step..."></textarea>
+                </div>
+
+                <div class="flex justify-end">
+                  <button type="button"
+                    class="px-4 py-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-button transition-colors whitespace-nowrap delete-step-btn">
+                    <i class="ri-delete-bin-line mr-2"></i>
+                    Delete Step
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ingredients -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8 mb-8">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-xl font-semibold text-gray-900">Ingredients</h3>
+          <button type="button"
+            class="flex items-center px-4 py-2 bg-orange-500 text-white rounded-button hover:bg-orange-600 transition-colors whitespace-nowrap"
+            id="add-ingredient-btn">
+            <i class="ri-add-line mr-2"></i>
+            Add Ingredient
+          </button>
+        </div>
+
+        <div id="ingredients-container" class="space-y-4">
+          <div class="card-box ingredient-card">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Ingredient Name</label>
+                <input type="text" name="ingredient_names"
+                  class="ingredient-name w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm"
+                  placeholder="e.g., All-purpose flour">
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                <input type="number" name="ingredient_amounts"
+                  class="ingredient-amount w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm"
+                  placeholder="2" min="0" step="0.1">
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Unit</label>
+                <div class="relative">
+                  <button type="button"
+                    class="unit-select w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm text-left bg-white flex items-center justify-between">
+                    <span class="unit-selected">cups</span>
+                    <i class="ri-arrow-down-s-line"></i>
+                  </button>
+                  <div class="dropdown-options hidden unit-options">
+                    <div class="py-1 max-h-48 overflow-y-auto">
+                      <button type="button" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-50"
+                        data-value="cups">cups</button>
+                      <button type="button" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-50"
+                        data-value="grams">grams</button>
+                      <button type="button" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-50"
+                        data-value="ml">ml</button>
+                      <button type="button" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-50"
+                        data-value="pieces">pieces</button>
+                      <button type="button" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-50"
+                        data-value="tbsp">tbsp</button>
+                      <button type="button" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-50"
+                        data-value="tsp">tsp</button>
+                      <button type="button" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-50"
+                        data-value="kg">kg</button>
+                      <button type="button" class="w-full px-4 py-2 text-left text-sm hover:bg-gray-50"
+                        data-value="lbs">lbs</button>
+                    </div>
+                  </div>
+                  <input type="hidden" name="ingredient_units" value="cups">
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end mt-4">
+              <button type="button"
+                class="px-4 py-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-button transition-colors whitespace-nowrap delete-ingredient-btn">
+                <i class="ri-delete-bin-line mr-2"></i>
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save Button -->
+      <div class="text-center">
+        <button type="submit"
+          class="w-full max-w-md px-8 py-4 bg-orange-500 text-white text-lg font-semibold rounded-button hover:bg-orange-600 transition-colors whitespace-nowrap">
+          Save Recipe
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <!-- JS -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      /* Difficulty dropdown */
+      const difficultySelect = document.getElementById('difficulty-select');
+      const difficultyOptions = document.getElementById('difficulty-options');
+      const difficultySelected = document.getElementById('difficulty-selected');
+      const hiddenDifficulty = document.getElementById('hidden-recipe-difficulty');
+
+      difficultySelect.addEventListener('click', (e) => {
+        e.stopPropagation();
+        difficultyOptions.classList.toggle('hidden');
+      });
+      difficultyOptions.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const btn = e.target.closest('button[data-value]');
+        if (btn) {
+          difficultySelected.textContent = btn.textContent;
+          hiddenDifficulty.value = btn.dataset.value;
+          difficultyOptions.classList.add('hidden');
+        }
+      });
+      document.addEventListener('click', () => difficultyOptions.classList.add('hidden'));
+
+      /* Image upload + preview */
+      function setupUploadBoxes(selector) {
+        document.querySelectorAll(selector).forEach(box => {
+          const input = box.querySelector('input[type="file"]');
+          const preview = box.querySelector('img.image-preview');
+          if (!input) return;
+          box.addEventListener('click', (e) => {
+            if (e.target === input) return;
+            input.click();
+          });
+          input.addEventListener('change', () => {
+            if (input.files && input.files[0]) {
+              const file = input.files[0];
+              const url = URL.createObjectURL(file);
+              preview.src = url;
+              preview.classList.remove('hidden');
+              preview.onload = () => URL.revokeObjectURL(url);
+            }
+          });
+        });
+      }
+      setupUploadBoxes('#main-image-upload');
+      setupUploadBoxes('.step-image-upload');
+
+      /* Ingredient units dropdown */
+      document.querySelectorAll('.ingredient-card').forEach(card => {
+        const unitSelect = card.querySelector('.unit-select');
+        const unitOptions = card.querySelector('.unit-options');
+        const unitSelected = card.querySelector('.unit-selected');
+        const hiddenUnit = card.querySelector('input[name="ingredient_units[]"]');
+        unitSelect.addEventListener('click', (e) => {
+          e.stopPropagation();
+          unitOptions.classList.toggle('hidden');
+        });
+        unitOptions.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-value]');
+          if (btn) {
+            unitSelected.textContent = btn.dataset.value;
+            hiddenUnit.value = btn.dataset.value;
+            unitOptions.classList.add('hidden');
+          }
+        });
+        document.addEventListener('click', () => unitOptions.classList.add('hidden'));
+      });
+
+      /* Add ingredient */
+      document.getElementById('add-ingredient-btn').addEventListener('click', () => {
+        const container = document.getElementById('ingredients-container');
+        const template = container.querySelector('.ingredient-card');
+        const clone = template.cloneNode(true);
+        clone.querySelectorAll('input').forEach(i => i.value = '');
+        container.appendChild(clone);
+      });
+
+      /* Add step */
+      document.getElementById('add-step-btn').addEventListener('click', () => {
+        const container = document.getElementById('steps-container');
+        const template = container.querySelector('.step-card');
+        const clone = template.cloneNode(true);
+        clone.querySelectorAll('input,textarea').forEach(i => i.value = '');
+        const preview = clone.querySelector('img.image-preview');
+        if (preview) preview.classList.add('hidden');
+        container.appendChild(clone);
+        setupUploadBoxes('.step-image-upload');
+      });
+    });
+  </script>
+</body>
+
+</html>

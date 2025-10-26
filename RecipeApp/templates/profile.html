@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - BiteHub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+Print:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Remix Icon -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#F97316',
+                        secondary: '#10B981'
+                    },
+                    borderRadius: {
+                        'button': '8px'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --color-primary: #F97316;
+            --color-secondary: #10B981;
+            --radius-button: 8px;
+        }
+
+        /* Remix Icons fix */
+        :where([class^="ri-"])::before {
+            content: "\f3c2";
+        }
+
+        /* Logo font */
+        .logo-font {
+            font-family: 'Segoe Print', cursive;
+            color: var(--color-primary);
+        }
+
+        /* Navbar buttons */
+        .nav-btn {
+            padding: 0.5rem 1.5rem;
+            color: #374151;
+            border-radius: var(--radius-button);
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background-color: #f9fafb;
+        }
+
+        /* Signup button */
+        .signup-btn {
+            padding: 0.5rem 1.5rem;
+            background-color: var(--color-primary);
+            color: #fff;
+            border-radius: var(--radius-button);
+            transition: background-color 0.2s ease;
+        }
+
+        .signup-btn:hover {
+            background-color: var(--color-secondary);
+        }
+
+        /* Recipe card hover */
+        .recipe-card {
+            transition: all 0.3s ease;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Image hover zoom */
+        .recipe-card img {
+            transition: transform 0.3s ease;
+        }
+
+        .recipe-card:hover img {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navbar -->
+   {% include "navbar.html" %}
+
+    <!-- Profile Header -->
+    <div class="max-w-6xl mx-auto px-6 py-28">
+        <div class="bg-white rounded-lg shadow-sm p-8 mb-8">
+            <div class="flex items-start space-x-8">
+                <div class="flex-shrink-0">
+                    <img src="{{ user.img.url }}"
+                        alt="User Avatar"
+                        class="w-40 h-40 rounded-full object-cover object-top border-4 border-gray-100">
+                </div>
+                <div class="flex-1">
+                    <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ user.full_name }}</h1>
+                    <p class="text-gray-600 text-lg leading-relaxed">
+                        {{ user.about }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recipes Section -->
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-gray-900">My Recipes</h2>
+            <p class="text-gray-600 mt-2">Discover the delicious recipes I've shared with the community</p>
+        </div>
+
+        <!-- Recipe Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for i in obj %}
+            <a href="{% url "detail" i.pk %}">
+                <div class="bg-white rounded-lg shadow-sm overflow-hidden recipe-card">
+                    <div class="aspect-video overflow-hidden">
+                        <img src="{{ i.image.url }}"
+                            alt="Creamy Carbonara" class="w-full h-full object-cover object-top">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">{{ i.name }}</h3>
+                        <p class="text-gray-600 text-sm mb-4">{{ i.description|truncatechars:100 }}</p>
+                        <div class="flex items-center justify-between text-sm text-gray-500">
+                            <div class="flex items-center space-x-1">
+                                <i class="ri-star-fill text-yellow-400"></i><span>{{ i.rating }}</span>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <i class="ri-time-line"></i><span>{{ i.cook_time }} min</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="ri-bar-chart-line text-primary"></i>
+                                <p class="text-gray-700 font-medium">{{ i.difficulty }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+
+</html>

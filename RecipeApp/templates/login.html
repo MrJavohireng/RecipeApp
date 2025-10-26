@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteHub - Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+Print:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF6B35',
+                        secondary: '#F7931E'
+                    },
+                    borderRadius: {
+                        button: '8px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .segoe-print {
+            font-family: 'Segoe Print', cursive;
+        }
+
+        /* Custom checkbox */
+        .custom-checkbox {
+            position: relative;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #d1d5db;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        input[type="checkbox"]:checked+.custom-checkbox {
+            background: #FF6B35;
+            border-color: #FF6B35;
+        }
+
+        input[type="checkbox"]:checked+.custom-checkbox::after {
+            content: "\2713";
+            color: white;
+            font-size: 14px;
+        }
+
+        /* Mobile menu toggle (checkbox hack) */
+        #menu-toggle {
+            display: none;
+        }
+
+        #menu-toggle:checked~#mobile-menu {
+            display: block;
+        }
+
+        #mobile-menu {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gray-50">
+    <!-- Navbar -->
+    {% include "navbar.html" %}
+
+    <!-- Main -->
+    <main class="pt-20 min-h-screen flex items-center justify-center px-4">
+        <div class="w-full max-w-md">
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">Welcome Back</h1>
+                    <p class="text-gray-600">Sign in to your BiteHub account</p>
+                </div>
+                <p class="text-2xl font-bold text-gray-900 mb-2" style="color:red; padding-left:20px;" >{{ error }}</p>
+                <form class="space-y-6" method="post">
+                    {% csrf_token %}
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                        <input type="text" id="username" name="username" placeholder="Enter your username"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm"
+                            required>
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Enter your password"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm"
+                            required>
+                    </div>
+
+                    <!-- Custom Checkbox -->
+                    <div class="flex items-center">
+                        <input type="checkbox" id="remember" class="hidden">
+                        <label for="remember" class="custom-checkbox"></label>
+                        <span class="ml-2 text-sm text-gray-600">Remember me</span>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-primary text-white py-3 px-4 rounded-button font-medium hover:bg-orange-600 transition-colors">
+                        Login
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center">
+                    <span class="text-gray-600">Don't have an account? </span>
+                    <a href="{% url "register" %}" class="text-primary hover:text-orange-600 font-medium transition-colors">Register</a>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-gray-200">
+                    <div class="text-center text-sm text-gray-500 mb-4">Or continue with</div>
+                    <div class="flex space-x-3">
+                        <button
+                            class="flex-1 flex items-center justify-center px-4 py-3 border border-gray-300 rounded-button hover:bg-gray-50 transition-colors">
+                            <i class="ri-google-fill text-red-500 mr-2"></i>
+                            Google
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

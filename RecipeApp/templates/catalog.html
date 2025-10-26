@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="../static/e.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteHub - Recipe Collection</title>
+    <script src="../3.4.16"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="../css2?family=Pacifico&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../ajax/libs/remixicon/4.6.0/remixicon.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Remix Icon -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#F97316', secondary: '#10B981'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '4px',
+                        DEFAULT: '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                        'full': '9999px',
+                        'button': '8px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :where([class^="ri-"])::before {
+            content: "\f3c2";
+        }
+
+        .range-slider {
+            position: relative;
+            width: 100%;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .range-slider input[type="range"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: transparent;
+            pointer-events: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .range-slider input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #F97316;
+            border-radius: 50%;
+            cursor: pointer;
+            pointer-events: all;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .range-slider input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #F97316;
+            border-radius: 50%;
+            cursor: pointer;
+            pointer-events: all;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .range-track {
+            position: absolute;
+            top: 0;
+            height: 6px;
+            background: #F97316;
+            border-radius: 3px;
+        }
+    </style>
+    <style>
+        :where([class^="ri-"])::before {
+            content: "\f3c2";
+        }
+
+        .logo-font {
+            font-family: 'Segoe Print', cursive;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+   {% include "navbar.html" %}
+    <div class="flex min-h-screen">
+        <aside class="w-80 bg-white border-r border-gray-200 p-6 sticky top-16 h-fit">
+            <h2 class="text-lg font-semibold text-gray-900 mb-6">Filter Recipes</h2>
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Search Recipe</label>
+                    <div class="relative">
+                        <div
+                            class="w-5 h-5 flex items-center justify-center absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                            <i class="ri-search-line"></i>
+                        </div>
+                        <input type="text" placeholder="Enter recipe name..."
+                            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-3">Cooking Time (minutes)</label>
+                    <div class="range-slider mb-3">
+                        <div class="range-track" id="rangeTrack"></div>
+                        <input type="range" id="minRange" min="0" max="300" step="5" value="0" class="range-input">
+                        <input type="range" id="maxRange" min="0" max="300" step="5" value="120" class="range-input">
+                    </div>
+                    <div class="flex justify-between text-sm text-gray-600">
+                        <span id="minValue">0 min</span>
+                        <span id="maxValue">120 min</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-3 text-center">Difficulty</label>
+                    <div class="flex justify-center space-x-1 bg-gray-100 p-1 rounded-full">
+                        <button
+                            class="difficulty-btn active px-4 py-2 rounded-full text-sm font-medium transition-colors bg-orange-500 text-white"
+                            data-difficulty="easy">Easy</button>
+                        <button class="difficulty-btn px-4 py-2 rounded-full text-sm font-medium transition-colors"
+                            data-difficulty="medium">Medium</button>
+                        <button class="difficulty-btn px-4 py-2 rounded-full text-sm font-medium transition-colors"
+                            data-difficulty="hard">Hard</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                    <div class="relative">
+                        <select
+                            class="w-full px-4 py-3 pr-8 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent text-sm appearance-none bg-white">
+                            <option value="">All Categories</option>
+                            <option value="dessert">Dessert</option>
+                            <option value="soup">Soup</option>
+                            <option value="main-course">Main Course</option>
+                            <option value="appetizer">Appetizer</option>
+                            <option value="salad">Salad</option>
+                            <option value="breakfast">Breakfast</option>
+                            <option value="beverage">Beverage</option>
+                        </select>
+                        <div
+                            class="w-5 h-5 flex items-center justify-center absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none">
+                            <i class="ri-arrow-down-s-line"></i>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit"
+                    class="w-full bg-primary text-white py-3 !rounded-button hover:bg-blue-600 transition-colors font-medium whitespace-nowrap">Apply
+                    Filters</button>
+            </div>
+        </aside>
+        <main class="flex-1 p-6">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 mb-2">Discover Amazing Recipes</h1>
+                    <p class="text-gray-600">Find the perfect recipe for any occasion</p>
+                </div>
+                <button
+                    class="bg-primary text-white px-6 py-2.5 !rounded-button hover:bg-blue-600 transition-colors whitespace-nowrap flex items-center space-x-2">
+                    <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-add-line"></i>
+                    </div>
+                    <span>Add Recipe</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div
+                    class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden">
+                    <div class="aspect-video overflow-hidden">
+                        <img src="https://readdy.ai/api/search-image?query=Delicious%20chocolate%20lava%20cake%20with%20molten%20center%20on%20elegant%20white%20plate%2C%20professional%20food%20photography%2C%20clean%20minimalist%20background%2C%20warm%20lighting%2C%20rich%20chocolate%20texture%2C%20restaurant%20quality%20presentation&width=400&height=225&seq=recipe1&orientation=landscape"
+                            alt="Chocolate Lava Cake"
+                            class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-gray-900 mb-2">Chocolate Lava Cake</h3>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">Rich and decadent chocolate cake with a
+                            molten center that flows like lava when cut open. Perfect for special occasions.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-4 h-4 flex items-center justify-center">
+                                        <i class="ri-time-line text-xs"></i>
+                                    </div>
+                                    <span>25 min</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-4 h-4 flex items-center justify-center">
+                                        <i class="ri-bar-chart-line text-xs"></i>
+                                    </div>
+                                    <span>Medium</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <div class="flex text-yellow-400">
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                </div>
+                                <span class="text-sm text-gray-600">4.9</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden">
+                    <div class="aspect-video overflow-hidden">
+                        <img src="https://readdy.ai/api/search-image?query=Fresh%20Mediterranean%20quinoa%20salad%20with%20colorful%20vegetables%2C%20feta%20cheese%2C%20olives%20in%20white%20bowl%2C%20healthy%20food%20photography%2C%20clean%20background%2C%20natural%20lighting%2C%20vibrant%20colors%2C%20nutritious%20meal%20presentation&width=400&height=225&seq=recipe2&orientation=landscape"
+                            alt="Mediterranean Quinoa Salad"
+                            class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-gray-900 mb-2">Mediterranean Quinoa Salad</h3>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">Fresh and healthy salad packed with quinoa,
+                            vegetables, feta cheese, and Mediterranean flavors. Perfect for lunch or dinner.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-4 h-4 flex items-center justify-center">
+                                        <i class="ri-time-line text-xs"></i>
+                                    </div>
+                                    <span>15 min</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-4 h-4 flex items-center justify-center">
+                                        <i class="ri-bar-chart-line text-xs"></i>
+                                    </div>
+                                    <span>Easy</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <div class="flex text-yellow-400">
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-line text-sm"></i>
+                                </div>
+                                <span class="text-sm text-gray-600">4.7</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden">
+                    <div class="aspect-video overflow-hidden">
+                        <img src="https://readdy.ai/api/search-image?query=Creamy%20mushroom%20risotto%20in%20elegant%20bowl%2C%20perfectly%20cooked%20arborio%20rice%20with%20wild%20mushrooms%2C%20parmesan%20cheese%2C%20professional%20food%20photography%2C%20restaurant%20quality%2C%20clean%20background%2C%20warm%20lighting&width=400&height=225&seq=recipe3&orientation=landscape"
+                            alt="Mushroom Risotto"
+                            class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-gray-900 mb-2">Creamy Mushroom Risotto</h3>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">Rich and creamy risotto made with arborio
+                            rice, wild mushrooms, and parmesan cheese. A comforting Italian classic.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-4 h-4 flex items-center justify-center">
+                                        <i class="ri-time-line text-xs"></i>
+                                    </div>
+                                    <span>35 min</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-4 h-4 flex items-center justify-center">
+                                        <i class="ri-bar-chart-line text-xs"></i>
+                                    </div>
+                                    <span>Hard</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <div class="flex text-yellow-400">
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-half-line text-sm"></i>
+                                </div>
+                                <span class="text-sm text-gray-600">4.8</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden">
+                    <div class="aspect-video overflow-hidden">
+                        <img src="https://readdy.ai/api/search-image?query=Homemade%20tomato%20basil%20soup%20in%20rustic%20bowl%20with%20fresh%20basil%20leaves%2C%20creamy%20texture%2C%20comfort%20food%20photography%2C%20warm%20lighting%2C%20clean%20background%2C%20cozy%20presentation%2C%20restaurant%20quality&width=400&height=225&seq=recipe4&orientation=landscape"
+                            alt="Tomato Basil Soup"
+                            class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-gray-900 mb-2">Classic Tomato Basil Soup</h3>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">Smooth and creamy tomato soup with fresh
+                            basil and a hint of cream. Perfect comfort food for any season.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-4 h-4 flex items-center justify-center">
+                                        <i class="ri-time-line text-xs"></i>
+                                    </div>
+                                    <span>30 min</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-4 h-4 flex items-center justify-center">
+                                        <i class="ri-bar-chart-line text-xs"></i>
+                                    </div>
+                                    <span>Easy</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <div class="flex text-yellow-400">
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                </div>
+                                <span class="text-sm text-gray-600">4.9</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden">
+                    <div class="aspect-video overflow-hidden">
+                        <img src="https://readdy.ai/api/search-image?query=Grilled%20salmon%20fillet%20with%20lemon%20and%20herbs%20on%20white%20plate%2C%20perfectly%20cooked%20fish%20with%20golden%20crust%2C%20professional%20food%20photography%2C%20restaurant%20presentation%2C%20clean%20background%2C%20healthy%20meal&width=400&height=225&seq=recipe5&orientation=landscape"
+                            alt="Grilled Salmon"
+                            class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-gray-900 mb-2">Herb-Crusted Grilled Salmon</h3>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">Perfectly grilled salmon with a flavorful
+                            herb crust, served with lemon. A healthy and delicious main course.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-4 h-4 flex items-center justify-center">
+                                        <i class="ri-time-line text-xs"></i>
+                                    </div>
+                                    <span>20 min</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-4 h-4 flex items-center justify-center">
+                                        <i class="ri-bar-chart-line text-xs"></i>
+                                    </div>
+                                    <span>Medium</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <div class="flex text-yellow-400">
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-line text-sm"></i>
+                                </div>
+                                <span class="text-sm text-gray-600">4.6</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden">
+                    <div class="aspect-video overflow-hidden">
+                        <img src="https://readdy.ai/api/search-image?query=Fresh%20berry%20pancakes%20stack%20with%20maple%20syrup%2C%20blueberries%20and%20strawberries%2C%20fluffy%20texture%2C%20breakfast%20food%20photography%2C%20clean%20white%20background%2C%20morning%20light%2C%20comfort%20food%20presentation&width=400&height=225&seq=recipe6&orientation=landscape"
+                            alt="Berry Pancakes"
+                            class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-gray-900 mb-2">Fluffy Berry Pancakes</h3>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">Light and fluffy pancakes loaded with fresh
+                            berries and served with maple syrup. Perfect weekend breakfast treat.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4 text-sm text-gray-500">
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-4 h-4 flex items-center justify-center">
+                                        <i class="ri-time-line text-xs"></i>
+                                    </div>
+                                    <span>15 min</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-4 h-4 flex items-center justify-center">
+                                        <i class="ri-bar-chart-line text-xs"></i>
+                                    </div>
+                                    <span>Easy</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <div class="flex text-yellow-400">
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-fill text-sm"></i>
+                                    <i class="ri-star-half-line text-sm"></i>
+                                </div>
+                                <span class="text-sm text-gray-600">4.8</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-12 text-center">
+                <button
+                    class="bg-primary text-white px-8 py-3 !rounded-button hover:bg-blue-600 transition-colors font-medium whitespace-nowrap">Load
+                    More Recipes</button>
+            </div>
+        </main>
+    </div>
+    <script id="rangeSlider">
+        document.addEventListener('DOMContentLoaded', function () {
+            const minRange = document.getElementById('minRange');
+            const maxRange = document.getElementById('maxRange');
+            const minValue = document.getElementById('minValue');
+            const maxValue = document.getElementById('maxValue');
+            const rangeTrack = document.getElementById('rangeTrack');
+            function updateRange() {
+                const min = parseInt(minRange.value);
+                const max = parseInt(maxRange.value);
+                if (min >= max) {
+                    if (this === minRange) {
+                        maxRange.value = min + 5;
+                    } else {
+                        minRange.value = max - 5;
+                    }
+                }
+                const minVal = parseInt(minRange.value);
+                const maxVal = parseInt(maxRange.value);
+                minValue.textContent = minVal + ' min';
+                maxValue.textContent = maxVal + ' min';
+                const minPercent = (minVal / 300) * 100;
+                const maxPercent = (maxVal / 300) * 100;
+                rangeTrack.style.left = minPercent + '%';
+                rangeTrack.style.width = (maxPercent - minPercent) + '%';
+            }
+            minRange.addEventListener('input', updateRange);
+            maxRange.addEventListener('input', updateRange);
+            updateRange();
+        });
+    </script>
+    <script id="difficultyFilter">
+        document.addEventListener('DOMContentLoaded', function () {
+            const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+            difficultyBtns.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    difficultyBtns.forEach(b => {
+                        b.classList.remove('active', 'bg-orange-500', 'text-white');
+                        b.classList.add('text-gray-600', 'hover:text-gray-900');
+                    });
+                    this.classList.add('active', 'bg-orange-500', 'text-white');
+                    this.classList.remove('text-gray-600', 'hover:text-gray-900');
+                });
+            });
+            difficultyBtns[0].classList.add('bg-orange-500', 'text-white');
+            difficultyBtns[0].classList.remove('text-gray-600');
+        });
+    </script>
+
+</html>
